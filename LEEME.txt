@@ -1,0 +1,22 @@
+MONITOR DE FLOTA — PWA
+
+PUBLICACIÓN
+1. Descomprime este ZIP.
+2. Sube TODOS los archivos y la carpeta icons/ al mismo directorio del hosting HTTPS, conservando sus nombres.
+3. Abre la URL de index.html o la raíz de ese directorio. No basta abrir el archivo directamente desde Descargas.
+4. Android (Chrome): pulsa Instalar app o menú ⋮ > Instalar aplicación / Agregar a pantalla de inicio.
+5. iPhone (Safari): Compartir > Agregar a pantalla de inicio > Agregar (activa Abrir como app web si aparece).
+6. En PC se puede instalar desde Chrome o Edge, según disponibilidad del navegador.
+
+CONTENIDO
+index.html: aplicación existente con acceso de instalación.
+manifest.webmanifest: identidad, iconos, modo standalone.
+sw.js: service worker con caché de interfaz e iconos únicamente.
+icons/: iconos PNG, SVG, maskable y Apple Touch.
+
+DATOS Y SEGURIDAD
+La conexión a Supabase, los roles, las asignaciones, el catálogo y las alertas se mantienen. No se requiere migración SQL.
+Se necesita internet para iniciar sesión, consultar o guardar datos. No se guardan respuestas de API, fotos, contraseñas ni tokens en la caché del service worker. No hay cola de escrituras offline.
+Las alertas existentes funcionan con la app abierta; instalarla no habilita notificaciones push en segundo plano.
+Las sesiones conservan el comportamiento original de sessionStorage.
+Al publicar futuras versiones, actualiza la versión del caché en sw.js para renovar la interfaz offline.
