@@ -35,3 +35,7 @@ La vista Reparaciones muestra por defecto el mes actual hasta hoy. Selecciona fe
 
 CATÁLOGO P01–P12
 Los códigos y el color se leen de motivos_parada. P01–P04 y P12 son rojos; P05–P11 son amarillos; verde corresponde a reactivación. El selector muestra la explicación del motivo. El historial y el CSV conservan el código y el semáforo de la parada, aunque se reactive el equipo. Los motivos antiguos sin equivalencia inequívoca se conservan solo para consultar registros históricos; no están habilitados para nuevas paradas.
+
+ADMINISTRACIÓN Y SINCRONIZACIÓN
+La vista Admin permite agregar, editar o retirar equipos y agregar, quitar o habilitar tipos de parada. Los tipos retirados conservan su historial. Solo el administrador tiene permisos de alta/deshabilitación de motivos. El filtro de flota y asignaciones utiliza el tipo de equipo. El historial muestra fecha y hora de salida junto al motivo.
+Se eliminan las consultas periódicas de 5 y 30 segundos. Al iniciar sesión se cargan los datos; durante la sesión se conservan en memoria y se actualizan por revisiones de flota_sync vía Supabase Realtime. Al reconectar, regresar a la app o actualizar manualmente se comprueba la revisión y se recargan solo los grupos modificados. Las fotografías se consultan al abrirlas y se reutilizan en memoria. No se guardan datos de usuarios o equipos en la caché persistente del service worker. Se requiere conexión a internet para sincronizar y guardar.
