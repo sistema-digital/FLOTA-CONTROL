@@ -25,4 +25,7 @@ ACTIVACIÓN DE WEB PUSH
 Inicia sesión como admin, supervisor o mecanico. Si el permiso del teléfono ya está concedido, la app recupera o registra automáticamente la suscripción, incluso si faltaba el registro en Supabase. Solo en la primera instalación, si el sistema todavía requiere autorización, pulsa Permitir avisos del teléfono y acepta. Si está bloqueado, cambia el permiso desde los ajustes del sistema. Las alertas internas están activas desde el inicio y no necesitan ese permiso. Usa Enviar prueba en la campana para comprobar la recepción.
 El administrador recibe alertas de toda la flota; supervisor y mecánico solo de equipos asignados. Operador no recibe alertas.
 En iPhone/iPad se requiere iOS/iPadOS 16.4 o posterior y abrir la PWA instalada en la pantalla de inicio. Android requiere un navegador compatible y HTTPS.
-Cerrar la ventana conserva la suscripción; cerrar sesión desactiva los avisos de ese dispositivo. El servicio Supabase flota-push revisa la cola cada minuto.
+Cerrar la ventana conserva la suscripción; cerrar sesión desactiva los avisos de ese dispositivo. El servicio Supabase flota-push se ejecuta inmediatamente después de confirmar una parada o reactivación en la base de datos. La revisión cada minuto queda como respaldo.
+
+AVISOS DE DISPONIBILIDAD
+🔴 Fuera de servicio y 🟢 Operativo: ambos avisos incluyen número de equipo, tipo de máquina, tipo de parada y finca/lugar. Estos datos pueden aparecer en la pantalla bloqueada según los ajustes del teléfono. La entrega depende de internet y del proveedor push; no se garantiza latencia cero.
