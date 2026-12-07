@@ -1,6 +1,6 @@
 // Monitor de Flota — public application shell only.
 const PREFIX='flota-pwa-'+self.registration.scope+'-';
-const CACHE=PREFIX+'push-20261207-auto-v2';
+const CACHE=PREFIX+'push-20261207-event-v3';
 const SHELL=new URL('./index.html',self.registration.scope).href;
 const STATIC=['./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/app-icon.svg'].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll([SHELL,...STATIC].map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting();})()));
@@ -20,14 +20,17 @@ self.addEventListener('push',event=>{
  event.waitUntil((async()=>{
   let data={};try{data=event.data?event.data.json():{}}catch{}
   if(!['flota_alerta','flota_prueba'].includes(data.kind))return;
-  const test=data.kind==='flota_prueba';
-  await self.registration.showNotification(test?'Flota / Control':'Equipo fuera de servicio',{
-   body:test?'Notificaciones del teléfono activadas correctamente.':'Hay una nueva parada. Abre Flota / Control para consultar el equipo y el motivo.',
+  const test=data.kind==='flota_prueba',green=data.estado==='reactivado';
+  const title=test?'Flota / Control':(typeof data.title==='string'&&data.title.trim()?data.title.slice(0,140):(green?'🟢 OPERATIVO':'🔴 FUERA DE SERVICIO'));
+  const body=test?'Notificaciones del teléfono activadas correctamente.':(typeof data.body==='string'&&data.body.trim()?data.body.slice(0,600):'Abre Flota / Control para consultar el equipo.');
+  await self.registration.showNotification(title,{
+   body,
    icon:new URL('./icons/icon-192.png',self.registration.scope).href,
    badge:new URL('./icons/icon-192.png',self.registration.scope).href,
    tag:test?'flota-test':'flota-alert-'+String(data.id||'').slice(0,80),
-   data:{type:'flota-open-alerts'},vibrate:[180,80,180]
+   data:{type:'flota-open-alerts'},vibrate:green?[130,70,130]:[180,80,180]
   });
+  if(!test){for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true}))client.postMessage({type:'flota-alert-received'});}
  })());
 });
 self.addEventListener('notificationclick',event=>{
