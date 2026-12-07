@@ -22,7 +22,7 @@ Las sesiones conservan el comportamiento original de sessionStorage.
 Al publicar futuras versiones, actualiza la versión del caché en sw.js para renovar la interfaz offline.
 
 ACTIVACIÓN DE WEB PUSH
-Inicia sesión como admin, supervisor o mecanico, abre la campana, pulsa Activar notificaciones, concede el permiso del teléfono y pulsa Enviar prueba.
+Inicia sesión como admin, supervisor o mecanico. Si el permiso del teléfono ya está concedido, la app recupera o registra automáticamente la suscripción, incluso si faltaba el registro en Supabase. Solo en la primera instalación, si el sistema todavía requiere autorización, pulsa Permitir avisos del teléfono y acepta. Si está bloqueado, cambia el permiso desde los ajustes del sistema. Las alertas internas están activas desde el inicio y no necesitan ese permiso. Usa Enviar prueba en la campana para comprobar la recepción.
 El administrador recibe alertas de toda la flota; supervisor y mecánico solo de equipos asignados. Operador no recibe alertas.
 En iPhone/iPad se requiere iOS/iPadOS 16.4 o posterior y abrir la PWA instalada en la pantalla de inicio. Android requiere un navegador compatible y HTTPS.
 Cerrar la ventana conserva la suscripción; cerrar sesión desactiva los avisos de ese dispositivo. El servicio Supabase flota-push revisa la cola cada minuto.
