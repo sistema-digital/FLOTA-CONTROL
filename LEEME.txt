@@ -17,6 +17,12 @@ icons/: iconos PNG, SVG, maskable y Apple Touch.
 DATOS Y SEGURIDAD
 La conexión a Supabase, los roles, las asignaciones, el catálogo y las alertas se mantienen. No se requiere migración SQL.
 Se necesita internet para iniciar sesión, consultar o guardar datos. No se guardan respuestas de API, fotos, contraseñas ni tokens en la caché del service worker. No hay cola de escrituras offline.
-Las alertas existentes funcionan con la app abierta; instalarla no habilita notificaciones push en segundo plano.
+Las alertas Web Push permiten recibir avisos aun con la ventana de la app cerrada, después de conceder permiso y registrar el dispositivo.
 Las sesiones conservan el comportamiento original de sessionStorage.
 Al publicar futuras versiones, actualiza la versión del caché en sw.js para renovar la interfaz offline.
+
+ACTIVACIÓN DE WEB PUSH
+Inicia sesión como admin, supervisor o mecanico, abre la campana, pulsa Activar notificaciones, concede el permiso del teléfono y pulsa Enviar prueba.
+El administrador recibe alertas de toda la flota; supervisor y mecánico solo de equipos asignados. Operador no recibe alertas.
+En iPhone/iPad se requiere iOS/iPadOS 16.4 o posterior y abrir la PWA instalada en la pantalla de inicio. Android requiere un navegador compatible y HTTPS.
+Cerrar la ventana conserva la suscripción; cerrar sesión desactiva los avisos de ese dispositivo. El servicio Supabase flota-push revisa la cola cada minuto.
