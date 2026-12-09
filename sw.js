@@ -1,6 +1,6 @@
 // Monitor de Flota — public application shell only.
 const PREFIX='flota-pwa-'+self.registration.scope+'-';
-const CACHE=PREFIX+'push-20261209-operator-smooth-v31';
+const CACHE=PREFIX+'push-20261209-operator-reference-v32';
 const SHELL=new URL('./index.html',self.registration.scope).href;
 const STATIC=['./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/app-icon.svg'].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll([SHELL,...STATIC].map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting();})()));
@@ -10,7 +10,7 @@ self.addEventListener('fetch',event=>{
  if(request.method!=='GET'||url.origin!==self.location.origin||request.headers.has('authorization')||request.headers.has('apikey'))return;
  const base=new URL('./',self.registration.scope).href;
  if(request.mode==='navigate'&&(url.href.split('?')[0]===SHELL||url.href.split('?')[0]===base)){
-  event.respondWith((async()=>{try{return await fetch(request,{cache:'no-store'})}catch{return (await caches.open(CACHE)).match(SHELL)}})());return;
+  event.respondWith((async()=>{try{const response=await fetch(request,{cache:'no-store'});if(response.ok){const cache=await caches.open(CACHE);await cache.put(SHELL,response.clone());return response}return response}catch{return (await caches.open(CACHE)).match(SHELL)}})());return;
  }
  if(STATIC.includes(url.href))event.respondWith((async()=>{const cache=await caches.open(CACHE);const stored=await cache.match(request);return stored||fetch(request)})());
 });
