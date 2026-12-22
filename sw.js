@@ -1,6 +1,6 @@
 // Monitor de Flota — public application shell only.
 const PREFIX='flota-pwa-'+self.registration.scope+'-';
-const CACHE=PREFIX+'push-20261211-mechanic-systems-v46';
+const CACHE=PREFIX+'push-20261222-catalogo-torre-v47';
 const SHELL=new URL('./index.html',self.registration.scope).href;
 const STATIC=['./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/app-icon.svg'].map(path=>new URL(path,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll([SHELL,...STATIC].map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting();})()));
@@ -20,8 +20,8 @@ self.addEventListener('push',event=>{
  event.waitUntil((async()=>{
   let data={};try{data=event.data?event.data.json():{}}catch{}
   if(!['flota_alerta','flota_prueba'].includes(data.kind))return;
-  const test=data.kind==='flota_prueba',green=data.estado==='reactivado',yellow=!green&&data.semaforo==='amarillo';
-  const title=test?'Flota / Control':(typeof data.title==='string'&&data.title.trim()?data.title.slice(0,140):(green?'🟢 OPERATIVO':yellow?'🟡 PARADA AMARILLA':'🔴 FUERA DE SERVICIO'));
+  const test=data.kind==='flota_prueba',green=data.estado==='reactivado'||data.semaforo==='verde',yellow=!green&&data.semaforo==='amarillo';
+  const title=test?'Flota / Control':(typeof data.title==='string'&&data.title.trim()?data.title.slice(0,140):(green?(data.estado==='reactivado'?'🟢 OPERATIVO':'🟢 EN RESERVA'):yellow?'🟡 PARADA AMARILLA':'🔴 FUERA DE SERVICIO'));
   const body=test?'Notificaciones del teléfono activadas correctamente.':(typeof data.body==='string'&&data.body.trim()?data.body.slice(0,600):'Abre Flota / Control para consultar el equipo.');
   await self.registration.showNotification(title,{
    body,

@@ -15,7 +15,7 @@ sw.js: service worker con caché de interfaz e iconos únicamente.
 icons/: iconos PNG, SVG, maskable y Apple Touch.
 
 DATOS Y SEGURIDAD
-La conexión a Supabase, los roles, las asignaciones, el catálogo y las alertas se mantienen. No se requiere migración SQL.
+Versión 47: catálogo de 33 motivos, alcance por tipo de equipo y perfil Torre de control. Requiere las migraciones Supabase catalogo_33_paradas_y_torre_control y torre_control_alertas_solo_internas, y las versiones actualizadas de gestionar-usuarios y flota-push.
 Se necesita internet para iniciar sesión, consultar o guardar datos. No se guardan respuestas de API, fotos, contraseñas ni tokens en la caché del service worker. No hay cola de escrituras offline.
 Las alertas Web Push permiten recibir avisos aun con la ventana de la app cerrada, después de conceder permiso y registrar el dispositivo.
 Las sesiones conservan el comportamiento original de sessionStorage.
@@ -23,7 +23,7 @@ Al publicar futuras versiones, actualiza la versión del caché en sw.js para re
 
 ACTIVACIÓN DE WEB PUSH
 Inicia sesión como admin, supervisor o mecanico. Si el permiso del teléfono ya está concedido, la app recupera o registra automáticamente la suscripción, incluso si faltaba el registro en Supabase. Solo en la primera instalación, si el sistema todavía requiere autorización, pulsa Permitir avisos del teléfono y acepta. Si está bloqueado, cambia el permiso desde los ajustes del sistema. Las alertas internas están activas desde el inicio y no necesitan ese permiso. Usa Enviar prueba en la campana para comprobar la recepción.
-El administrador recibe alertas de toda la flota; supervisor y mecánico solo de equipos asignados. Operador no recibe alertas.
+El administrador recibe alertas de toda la flota; supervisor y mecánico solo de equipos asignados. Torre de control recibe alertas internas de los equipos asignados; no tiene avisos al teléfono. Operador no recibe alertas.
 En iPhone/iPad se requiere iOS/iPadOS 16.4 o posterior y abrir la PWA instalada en la pantalla de inicio. Android requiere un navegador compatible y HTTPS.
 Cerrar la ventana conserva la suscripción; cerrar sesión desactiva los avisos de ese dispositivo. El servicio Supabase flota-push se ejecuta inmediatamente después de confirmar una parada o reactivación en la base de datos. La revisión cada minuto queda como respaldo.
 
@@ -33,9 +33,9 @@ AVISOS DE DISPONIBILIDAD
 ANÁLISIS DE DISPONIBILIDAD
 La vista Reparaciones muestra por defecto el mes actual hasta hoy. Selecciona fechas o un equipo. Disponibilidad = (horas calendario de los equipos - horas de parada en el rango) / horas calendario de los equipos × 100. Se recortan las horas por fecha de alta, retiro y hora actual; se incluyen paradas abiertas, y no se duplican intervalos superpuestos de un mismo equipo. Las paradas amarillas y rojas reducen la disponibilidad. El análisis compara tiempo por tipo, frecuencia por equipo y eventos de mayor impacto. El CSV conserva las fechas originales y añade los minutos de impacto dentro del rango.
 
-CATÁLOGO P01–P12
-Los códigos y el color se leen de motivos_parada. P01–P04 y P12 son rojos; P05–P11 son amarillos; verde corresponde a reactivación. El selector muestra la explicación del motivo. El historial y el CSV conservan el código y el semáforo de la parada, aunque se reactive el equipo. Los motivos antiguos sin equivalencia inequívoca se conservan solo para consultar registros históricos; no están habilitados para nuevas paradas.
+CATÁLOGO P9101–P9133
+Los códigos, perfiles, alcance y color se leen de motivos_parada. El semáforo verde de máquina en reserva indica disponibilidad sin producción. El operador registra motivos de operador según el tipo de equipo; el mecánico selecciona su catálogo técnico; Torre de control registra sus motivos desde Disponibilidad. El selector muestra la explicación del motivo. El historial y el CSV conservan el código y el semáforo de la parada, aunque se reactive el equipo. Los motivos antiguos sin equivalencia inequívoca se conservan solo para consultar registros históricos; no están habilitados para nuevas paradas.
 
 ADMINISTRACIÓN Y SINCRONIZACIÓN
-La vista Admin permite agregar, editar o retirar equipos y agregar, quitar o habilitar tipos de parada. Los tipos retirados conservan su historial. Solo el administrador tiene permisos de alta/deshabilitación de motivos. El filtro de flota y asignaciones utiliza el tipo de equipo. El historial muestra fecha y hora de salida junto al motivo.
+La vista Admin permite agregar, editar o retirar equipos y agregar, quitar o habilitar tipos de parada. Los tipos retirados conservan su historial. Admin y Torre de control pueden gestionar los tipos de parada; estos tipos son un catálogo común. Torre de control puede consultar, editar y retirar únicamente equipos asignados y usar los paneles de seguimiento. Solo el administrador puede agregar equipos, crear o gestionar cuentas y compartir equipos. El filtro de flota y asignaciones utiliza el tipo de equipo. El historial muestra fecha y hora de salida junto al motivo.
 Se eliminan las consultas periódicas de 5 y 30 segundos. Al iniciar sesión se cargan los datos; durante la sesión se conservan en memoria y se actualizan por revisiones de flota_sync vía Supabase Realtime. Al reconectar, regresar a la app o actualizar manualmente se comprueba la revisión y se recargan solo los grupos modificados. Las fotografías se consultan al abrirlas y se reutilizan en memoria. No se guardan datos de usuarios o equipos en la caché persistente del service worker. Se requiere conexión a internet para sincronizar y guardar.
