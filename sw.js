@@ -1,6 +1,6 @@
 // Monitor de Flota — public application shell only.
 // Every release must increase APP_VERSION and FLOTA_APP_VERSION in index.html.
-const APP_VERSION=65;
+const APP_VERSION=66;
 const PREFIX='flota-pwa-'+self.registration.scope+'-';
 const CACHE=PREFIX+'app-v'+APP_VERSION;
 const SHELL=new URL('./index.html',self.registration.scope).href;
@@ -33,7 +33,7 @@ self.addEventListener('fetch',event=>{
    if(url.searchParams.get('_flota_update')===String(APP_VERSION)){
     const staged=await cache.match(SHELL);if(staged)return staged;
    }
-   try{const response=await fetch(request,{cache:'no-store'});if(await versionMatches(response))await cache.put(SHELL,response.clone());return response}
+   try{const response=await fetch(request,{cache:'no-store'});if(await versionMatches(response)){await cache.put(SHELL,response.clone());return response}if(!response.ok){const staged=await cache.match(SHELL);if(staged)return staged}return response}
    catch{return cache.match(SHELL)}
   })());return;
  }
