@@ -1,16 +1,41 @@
 // Monitor de Flota — public application shell only.
+// Every release must increase APP_VERSION and FLOTA_APP_VERSION in index.html.
+const APP_VERSION=57;
 const PREFIX='flota-pwa-'+self.registration.scope+'-';
-const CACHE=PREFIX+'push-20261223-cuenta-activa-v56';
+const CACHE=PREFIX+'app-v'+APP_VERSION;
 const SHELL=new URL('./index.html',self.registration.scope).href;
+const MARKER='const FLOTA_APP_VERSION='+APP_VERSION+';';
 const STATIC=['./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/app-icon.svg'].map(path=>new URL(path,self.registration.scope).href);
-self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll([SHELL,...STATIC].map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting();})()));
+async function versionMatches(response){return response.ok&&(await response.clone().text()).includes(MARKER)}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ // Stage the complete, matching release. A partial or CDN-stale deployment is never activated.
+ const url=new URL(SHELL);url.searchParams.set('_flota_release',String(APP_VERSION));
+ const response=await fetch(url.href,{cache:'reload'});
+ if(!await versionMatches(response))throw Error('La versión del HTML todavía no coincide con el servicio.');
+ const cache=await caches.open(CACHE);
+ await cache.addAll(STATIC.map(url=>new Request(url,{cache:'reload'})));
+ await cache.put(SHELL,response);
+ // Subsequent versions wait for the user's confirmation. First installation activates normally.
+})()));
+self.addEventListener('message',event=>{
+ if(event.data?.type==='flota-get-version'&&event.ports?.[0])event.ports[0].postMessage({type:'flota-version',version:APP_VERSION});
+ else if(event.data?.type==='flota-activate-update')event.waitUntil(self.skipWaiting());
+});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith(PREFIX)&&name!==CACHE)await caches.delete(name);await self.clients.claim();})()));
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
  if(request.method!=='GET'||url.origin!==self.location.origin||request.headers.has('authorization')||request.headers.has('apikey'))return;
  const base=new URL('./',self.registration.scope).href;
  if(request.mode==='navigate'&&(url.href.split('?')[0]===SHELL||url.href.split('?')[0]===base)){
-  event.respondWith((async()=>{try{const response=await fetch(request,{cache:'no-store'});if(response.ok){const cache=await caches.open(CACHE);await cache.put(SHELL,response.clone());return response}return response}catch{return (await caches.open(CACHE)).match(SHELL)}})());return;
+  event.respondWith((async()=>{
+   const cache=await caches.open(CACHE);
+   // An explicit update uses the validated, precached bytes instead of a possibly stale HTTP cache.
+   if(url.searchParams.get('_flota_update')===String(APP_VERSION)){
+    const staged=await cache.match(SHELL);if(staged)return staged;
+   }
+   try{const response=await fetch(request,{cache:'no-store'});if(await versionMatches(response))await cache.put(SHELL,response.clone());return response}
+   catch{return cache.match(SHELL)}
+  })());return;
  }
  if(STATIC.includes(url.href))event.respondWith((async()=>{const cache=await caches.open(CACHE);const stored=await cache.match(request);return stored||fetch(request)})());
 });
