@@ -1,11 +1,11 @@
 // Monitor de Flota — public application shell only.
 // Every release must increase APP_VERSION and FLOTA_APP_VERSION in index.html.
-const APP_VERSION=61;
+const APP_VERSION=62;
 const PREFIX='flota-pwa-'+self.registration.scope+'-';
 const CACHE=PREFIX+'app-v'+APP_VERSION;
 const SHELL=new URL('./index.html',self.registration.scope).href;
 const MARKER='const FLOTA_APP_VERSION='+APP_VERSION+';';
-const STATIC=['./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/app-icon.svg'].map(path=>new URL(path,self.registration.scope).href);
+const STATIC=['./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./icons/app-icon.svg','./vendor/gridstack-12.3.3.js','./vendor/gridstack-12.3.3.css'].map(path=>new URL(path,self.registration.scope).href);
 async function versionMatches(response){return response.ok&&(await response.clone().text()).includes(MARKER)}
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  // Stage the complete, matching release. A partial or CDN-stale deployment is never activated.
