@@ -1,6 +1,6 @@
 // Monitor de Flota — public application shell only.
 // Every release must increase APP_VERSION and FLOTA_APP_VERSION in index.html.
-const APP_VERSION=69;
+const APP_VERSION=70;
 const PREFIX='flota-pwa-'+self.registration.scope+'-';
 const CACHE=PREFIX+'app-v'+APP_VERSION;
 const SHELL=new URL('./index.html',self.registration.scope).href;
@@ -44,6 +44,13 @@ self.addEventListener('fetch',event=>{
 self.addEventListener('push',event=>{
  event.waitUntil((async()=>{
   let data={};try{data=event.data?event.data.json():{}}catch{}
+  if(data.kind==='flota_recordatorio'&&typeof data.key==='string'&&data.key.startsWith('check68/')&&data.key.length<300){
+   await self.registration.showNotification(String(data.title||'Verificación de actividad').slice(0,140),{
+    body:String(data.body||'¿La actividad sigue en proceso? Toca para responder.').slice(0,300),
+    icon:new URL('./icons/icon-192.png',self.registration.scope).href,badge:new URL('./icons/icon-192.png',self.registration.scope).href,
+    tag:'flota-reminder-'+data.key,data:{type:'flota-open-reminder',key:data.key,due:data.due},vibrate:[100,60,100],renotify:false
+   });return;
+  }
   if(!['flota_alerta','flota_prueba'].includes(data.kind))return;
   const test=data.kind==='flota_prueba',green=data.estado==='reactivado'||data.semaforo==='verde',yellow=!green&&data.semaforo==='amarillo';
   const title=test?'Flota / Control':(typeof data.title==='string'&&data.title.trim()?data.title.slice(0,140):(green?(data.estado==='reactivado'?'🟢 OPERATIVO':'🟢 EN RESERVA'):yellow?'🟡 PARADA AMARILLA':'🔴 FUERA DE SERVICIO'));
@@ -60,10 +67,11 @@ self.addEventListener('push',event=>{
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();event.waitUntil((async()=>{
-  const target=new URL('./index.html?alertas=1',self.registration.scope).href;
+  const reminder=event.notification.data?.type==='flota-open-reminder';
+  const target=new URL(reminder?'./index.html?recordatorio=1':'./index.html?alertas=1',self.registration.scope).href;
   const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   const existing=windows.find(c=>c.url.startsWith(self.registration.scope));
-  if(existing){try{await existing.focus();existing.postMessage({type:'flota-open-alerts'});return}catch{}}
+  if(existing){try{await existing.focus();existing.postMessage({type:reminder?'flota-open-reminder':'flota-open-alerts'});return}catch{}}
   await self.clients.openWindow(target);
  })());
 });
