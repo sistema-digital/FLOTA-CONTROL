@@ -1,6 +1,6 @@
 // Monitor de Flota — public application shell only.
 // Every release must increase APP_VERSION and FLOTA_APP_VERSION in index.html.
-const APP_VERSION=72;
+const APP_VERSION=73;
 const PREFIX='flota-pwa-'+self.registration.scope+'-';
 const CACHE=PREFIX+'app-v'+APP_VERSION;
 const SHELL=new URL('./index.html',self.registration.scope).href;
