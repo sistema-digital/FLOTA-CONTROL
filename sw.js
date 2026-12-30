@@ -1,6 +1,6 @@
 // Monitor de Flota — public application shell only.
 // Every release must increase APP_VERSION and FLOTA_APP_VERSION in index.html.
-const APP_VERSION=71;
+const APP_VERSION=72;
 const PREFIX='flota-pwa-'+self.registration.scope+'-';
 const CACHE=PREFIX+'app-v'+APP_VERSION;
 const SHELL=new URL('./index.html',self.registration.scope).href;
@@ -51,6 +51,10 @@ self.addEventListener('push',event=>{
     tag:'flota-reminder-'+data.key,data:{type:'flota-open-reminder',key:data.key,due:data.due},vibrate:[100,60,100],renotify:false
    });return;
   }
+  if(data.kind==='flota_relevo'&&typeof data.id==='string'&&/^[0-9a-f-]{36}$/i.test(data.id)){
+   await self.registration.showNotification('Cambio de turno · Supervisión',{body:String(data.body||'Tienes un relevo pendiente.').slice(0,300),icon:new URL('./icons/icon-192.png',self.registration.scope).href,badge:new URL('./icons/icon-192.png',self.registration.scope).href,tag:'flota-supervisor-'+data.id,data:{type:'flota-open-supervisor'},vibrate:[100,60,100],renotify:false});
+   for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true}))client.postMessage({type:'flota-supervisor-received'});return;
+  }
   if(!['flota_alerta','flota_prueba'].includes(data.kind))return;
   const test=data.kind==='flota_prueba',green=data.estado==='reactivado'||data.semaforo==='verde',yellow=!green&&data.semaforo==='amarillo';
   const title=test?'Flota / Control':(typeof data.title==='string'&&data.title.trim()?data.title.slice(0,140):(green?(data.estado==='reactivado'?'🟢 OPERATIVO':'🟢 EN RESERVA'):yellow?'🟡 PARADA AMARILLA':'🔴 FUERA DE SERVICIO'));
@@ -67,11 +71,11 @@ self.addEventListener('push',event=>{
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();event.waitUntil((async()=>{
-  const reminder=event.notification.data?.type==='flota-open-reminder';
-  const target=new URL(reminder?'./index.html?recordatorio=1':'./index.html?alertas=1',self.registration.scope).href;
+  const reminder=event.notification.data?.type==='flota-open-reminder',supervisor=event.notification.data?.type==='flota-open-supervisor';
+  const target=new URL(supervisor?'./index.html?relevo=1':reminder?'./index.html?recordatorio=1':'./index.html?alertas=1',self.registration.scope).href;
   const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
   const existing=windows.find(c=>c.url.startsWith(self.registration.scope));
-  if(existing){try{await existing.focus();existing.postMessage({type:reminder?'flota-open-reminder':'flota-open-alerts'});return}catch{}}
+  if(existing){try{await existing.focus();existing.postMessage({type:supervisor?'flota-open-supervisor':reminder?'flota-open-reminder':'flota-open-alerts'});return}catch{}}
   await self.clients.openWindow(target);
  })());
 });
